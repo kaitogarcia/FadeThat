@@ -9,6 +9,7 @@
     "lint": "next lint"
   },
   "dependencies": {
+    "@vercel/blob": "^2.9.0",
     "next": "latest",
     "react": "latest",
     "react-dom": "latest"

@@ -1,0 +1,83 @@
+import { json, requireUser } from "@/lib/recast-auth";
+import { createJob, listJobs, mediaUrl, newId, putMedia, readJson, REEL_PATH, sortNewest } from "@/lib/recast-store";
+
+export const dynamic = "force-dynamic";
+export const maxDuration = 30;
+
+const ENGINES = { genjutsu_lite: ["720p", "1080p", "4k"], recast: ["480p", "720p", "1080p"], kling_mc: ["720p", "1080p"] };
+const MAX_UPLOAD = 4.4 * 1024 * 1024; // Vercel functions reject request bodies over 4.5 MB
+const CARRY = ["charNo", "charDesc", "characterAssetId", "characterUrl", "characterName", "hfCharacterMediaId", "hfCharacterHeadMediaId"];
+
+export async function GET(request) {
+  const denied = requireUser(request);
+  if (denied) return denied;
+  const [jobs, reel] = await Promise.all([listJobs(), readJson(REEL_PATH).catch(() => null)]);
+  return json({ jobs: jobs.map((x) => x.row).sort(sortNewest).slice(0, 200), reelRequest: reel ? reel.data : null });
+}
+
+export async function POST(request) {
+  const denied = requireUser(request);
+  if (denied) return denied;
+  let form;
+  try {
+    form = await request.formData();
+  } catch {
+    return json({ error: "expected multipart form data" }, 400);
+  }
+  const clips = [...new Set(form.getAll("clips[]").concat(form.getAll("clips")).flatMap((v) => String(v).split(",")).map((s) => s.trim()).filter(Boolean))];
+  if (!clips.length || clips.some((c) => !/^[A-Z]$/.test(c))) return json({ error: "pick at least one clip" }, 400);
+  const engine = String(form.get("engine") || "genjutsu_lite");
+  if (!ENGINES[engine]) return json({ error: "unknown engine" }, 400);
+  const resolution = String(form.get("resolution") || "720p");
+  if (!ENGINES[engine].includes(resolution)) return json({ error: "resolution not available for this engine" }, 400);
+
+  const all = (await listJobs()).map((x) => x.row);
+  let row;
+  const reuse = String(form.get("reuseCharacterOf") || "");
+  const photo = form.get("photo");
+  if (reuse) {
+    const src = all.find((j) => j.id === reuse);
+    if (!src) return json({ error: "character not found" }, 404);
+    // prefer a row of the same character that already has the head media id (no re-upload)
+    const best = all.filter((j) => j.characterAssetId === src.characterAssetId).sort((a, b) => (b.hfCharacterHeadMediaId ? 1 : 0) - (a.hfCharacterHeadMediaId ? 1 : 0))[0] || src;
+    row = {};
+    for (const k of CARRY) if (best[k] != null) row[k] = best[k];
+  } else if (photo && typeof photo === "object" && photo.size) {
+    if (!String(photo.type).startsWith("image/")) return json({ error: "photo must be an image" }, 400);
+    if (photo.size > MAX_UPLOAD) return json({ error: "photo is over 4.4 MB; shrink it first" }, 413);
+    const assetId = newId();
+    await putMedia(assetId, photo, photo.type);
+    row = {
+      charNo: Math.max(0, ...all.map((j) => +j.charNo || 0)) + 1,
+      characterAssetId: assetId,
+      characterUrl: mediaUrl(assetId),
+      characterName: String(photo.name || "character").slice(0, 120),
+    };
+  } else {
+    return json({ error: "send a photo or reuseCharacterOf" }, 400);
+  }
+
+  const now = new Date().toISOString();
+  const extra = {};
+  if (engine === "kling_mc") {
+    extra.scene = form.get("scene") === "video" ? "video" : "image";
+  } else {
+    extra.prompt = String(form.get("prompt") || "").trim().slice(0, 4000);
+    extra.text = form.get("text") === "keep" ? "keep" : "remove";
+  }
+  const mc = Number(form.get("maxCredits"));
+  const job = {
+    id: newId("j"),
+    status: "queued",
+    createdAt: now,
+    updatedAt: now,
+    ...row,
+    clips,
+    engine,
+    resolution,
+    ...extra,
+    ...(mc > 0 ? { maxCredits: mc } : {}),
+  };
+  await createJob(job);
+  return json(job, 201);
+}
