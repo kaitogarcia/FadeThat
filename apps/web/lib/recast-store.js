@@ -121,7 +121,6 @@ export async function mediaResponse(assetId, request, extraHeaders = {}) {
   const r = await get(mediaPath(assetId), { access: "private" });
   if (!r || r.statusCode !== 200) return null;
   const type = r.blob.contentType || "application/octet-stream";
-  const size = r.blob.size;
   const headers = {
     "Content-Type": type,
     "Accept-Ranges": "bytes",
@@ -132,7 +131,7 @@ export async function mediaResponse(assetId, request, extraHeaders = {}) {
   };
   const range = /^bytes=(\d*)-(\d*)$/.exec(request.headers.get("range") || "");
   if (!range || (!range[1] && !range[2])) {
-    return new Response(r.stream, { headers: { ...headers, "Content-Length": String(size) } });
+    return new Response(r.stream, { headers });
   }
   const buf = new Uint8Array(await new Response(r.stream).arrayBuffer());
   let start = range[1] ? +range[1] : Math.max(0, buf.length - +range[2]);

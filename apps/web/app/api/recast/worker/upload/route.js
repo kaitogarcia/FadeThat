@@ -17,7 +17,7 @@ export async function POST(request) {
   const file = form.get("file");
   if (!file || typeof file !== "object" || !file.size) return json({ error: "field `file` required" }, 400);
   const assetId = newId();
-  return json(await putMedia(assetId, file, file.type || guessType(String(form.get("name") || file.name || ""))));
+  return json(await putMedia(assetId, file, (file.type && file.type !== "application/octet-stream" ? file.type : guessType(String(form.get("name") || file.name || "")))));
 }
 
 function guessType(name) {
