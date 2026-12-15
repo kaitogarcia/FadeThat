@@ -1,6 +1,6 @@
 import { timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
-import { FRONT_AUTH_COOKIE, frontAuthToken } from "@/lib/front-auth";
+import { hasFullAccess } from "@/lib/front-auth";
 
 const NO_STORE = { "Cache-Control": "private, no-store", "X-Robots-Tag": "noindex, nofollow" };
 
@@ -21,8 +21,7 @@ function safeEqual(a, b) {
 // People: the same front-page password cookie the rest of the site uses.
 // (proxy.js lets /api/* through, so every UI route must call this itself.)
 export function requireUser(request) {
-  const cookie = request.cookies.get(FRONT_AUTH_COOKIE)?.value || "";
-  if (cookie && safeEqual(cookie, frontAuthToken())) return null;
+  if (hasFullAccess(request.cookies)) return null;
   return json({ error: "unauthorized" }, 401);
 }
 

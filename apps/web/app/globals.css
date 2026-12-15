@@ -1354,6 +1354,1260 @@ a {
   color: rgba(0, 0, 0, 0.45);
 }
 
+/* ---------- Goals page: sleek theme ---------- */
+
+.page-goals {
+  --g-bg: #f5f5f7;
+  --g-surface: #ffffff;
+  --g-surface-2: #f2f2f5;
+  --g-line: rgba(0, 0, 0, 0.07);
+  --g-line-strong: rgba(0, 0, 0, 0.14);
+  --g-text: #1d1d1f;
+  --g-muted: #6e6e73;
+  --g-faint: #a1a1a6;
+  --g-accent: #1d1d1f;
+  --g-danger: #d70015;
+  --g-radius: 18px;
+  --g-radius-md: 12px;
+  --g-radius-sm: 8px;
+  --g-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 10px 30px rgba(0, 0, 0, 0.06);
+  --g-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.06);
+  --g-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Areal stand-in (Arimo, loaded in app/goals/page.jsx as --font-goals); swap the file there for licensed Areal. */
+  --g-font: var(--font-goals), "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --shell-max: 1400px;
+  --shell-gutter: 30px;
+  min-height: 100vh;
+  background: var(--g-bg);
+  color: var(--g-text);
+}
+
+.page-goals .shell {
+  padding: var(--space-9) 0 var(--space-10);
+}
+
+.page-goals .nav {
+  border: 1px solid var(--g-line);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: saturate(180%) blur(16px);
+  box-shadow: var(--g-shadow-sm);
+  padding: 12px 24px;
+  font-family: var(--g-font);
+}
+
+.page-goals .nav a {
+  color: var(--g-muted);
+  letter-spacing: 0;
+  transition: color 160ms var(--g-ease);
+}
+
+.page-goals .nav a:hover,
+.page-goals .nav a[aria-current="page"] {
+  color: var(--g-text);
+}
+
+.goal-wrap {
+  margin-top: var(--space-10);
+  display: grid;
+  grid-template-columns: 620px minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+  font-family: var(--g-font);
+  -webkit-font-smoothing: antialiased;
+}
+
+.goal-main {
+  min-width: 0;
+}
+
+/* Shared control look */
+.goal-wrap button {
+  font-family: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.goal-wrap button:focus-visible,
+.goal-wrap input:focus-visible {
+  outline: 2px solid rgba(0, 113, 227, 0.55);
+  outline-offset: 2px;
+}
+
+/* ---------- Calendar panel ---------- */
+
+.goal-cal {
+  border: 1px solid var(--g-line);
+  border-radius: var(--g-radius);
+  background: var(--g-surface);
+  box-shadow: var(--g-shadow);
+  padding: 22px;
+  user-select: none;
+}
+
+.goal-cal-countdown {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding-bottom: 18px;
+}
+
+.goal-cal-countdown-number {
+  font-size: clamp(2.6rem, 4vw, 3.4rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.goal-cal-countdown-label {
+  font-size: 1rem;
+  color: var(--g-muted);
+}
+
+/* Counters: plain lines of text — `label   − x + / y` */
+/* Stacked vertically, one counter per line. Rows share columns (name | − x + | / | y | ×)
+   so the numbers line up, with the name column only as wide as the longest name. */
+.goal-counters {
+  display: grid;
+  /* grip | name | − x + | / | y | × */
+  grid-template-columns: max-content max-content max-content max-content max-content max-content;
+  justify-content: start;
+  align-items: center;
+  column-gap: 6px;
+  row-gap: 8px;
+  padding: 16px 0;
+  border-top: 1px solid var(--g-line);
+  border-bottom: 1px solid var(--g-line);
+}
+
+.goal-counter {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+
+.goal-counter input {
+  min-width: 0;
+  /* Width hugs the text so the − / + sit right after the name (the `size` attribute is the fallback). */
+  field-sizing: content;
+  min-inline-size: 1ch;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  background: none;
+  padding: 0 1px;
+  font: inherit;
+  color: var(--g-text);
+  outline: none;
+  transition: border-color 160ms var(--g-ease);
+}
+
+.goal-counter input:hover,
+.goal-counter input:focus {
+  border-bottom-color: var(--g-line-strong);
+}
+
+.goal-counter input::placeholder {
+  color: var(--g-faint);
+}
+
+.goal-counter-label {
+  color: var(--g-muted);
+}
+
+.goal-counter-label:focus {
+  color: var(--g-text);
+}
+
+.goal-counter-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  align-self: center;
+}
+
+.goal-counter-controls button {
+  width: 16px;
+  height: 16px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: var(--g-surface-2);
+  padding: 0;
+  font-size: 11px;
+  line-height: 1;
+  color: var(--g-muted);
+  cursor: pointer;
+  transition: background-color 120ms var(--g-ease), color 120ms var(--g-ease), transform 120ms var(--g-ease);
+}
+
+.goal-counter-controls button:hover {
+  background: var(--g-accent);
+  color: var(--g-surface);
+}
+
+.goal-counter-controls button:active {
+  transform: scale(0.88);
+}
+
+.goal-counter-value {
+  min-width: 1.6ch;
+  text-align: center;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.goal-counter-slash {
+  color: var(--g-faint);
+}
+
+.goal-counter-target {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Reorder grip: shows on row hover/focus (always on touch); drag to move the counter. */
+.goal-counter-grip {
+  width: 12px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--g-faint);
+  cursor: grab;
+  touch-action: none;
+  opacity: 0;
+  transition: opacity 160ms var(--g-ease), color 160ms var(--g-ease);
+}
+
+.goal-counter-grip svg {
+  width: 8px;
+  height: 12px;
+  fill: currentColor;
+}
+
+.goal-counter:hover .goal-counter-grip,
+.goal-counter:focus-within .goal-counter-grip,
+.goal-counter.is-dragging .goal-counter-grip {
+  opacity: 1;
+}
+
+.goal-counter-grip:hover {
+  color: var(--g-text);
+}
+
+.goal-counter.is-dragging {
+  border-radius: var(--g-radius-sm);
+  background: var(--g-surface-2);
+}
+
+.goal-counter.is-dragging .goal-counter-grip {
+  cursor: grabbing;
+}
+
+@media (hover: none) {
+  .goal-counter-grip {
+    opacity: 1;
+  }
+}
+
+.goal-counter-remove {
+  align-self: center;
+  width: 16px;
+  height: 16px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: none;
+  padding: 0;
+  font-size: 0.9rem;
+  line-height: 1;
+  color: var(--g-faint);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 160ms var(--g-ease), color 160ms var(--g-ease);
+}
+
+.goal-counter:hover .goal-counter-remove,
+.goal-counter:focus-within .goal-counter-remove {
+  opacity: 1;
+}
+
+.goal-counter-remove:hover {
+  color: var(--g-danger);
+}
+
+@media (hover: none) {
+  .goal-counter-remove {
+    opacity: 1;
+  }
+}
+
+.goal-counter-add {
+  grid-column: 1 / -1;
+  justify-self: start;
+  border: 0;
+  background: none;
+  padding: 0;
+  font-size: 0.9rem;
+  color: var(--g-faint);
+  cursor: pointer;
+  transition: color 160ms var(--g-ease);
+}
+
+.goal-counter-add:hover:not(:disabled) {
+  color: var(--g-text);
+}
+
+.goal-counter-add:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* Calendar grid */
+.goal-cal-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+  padding-top: 18px;
+}
+
+.goal-cal-column-title {
+  margin: 0 0 8px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--g-muted);
+}
+
+.goal-cal-weekdays,
+.goal-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.goal-cal-weekdays {
+  margin-bottom: 6px;
+  text-align: center;
+  font-size: 0.7rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  color: var(--g-faint);
+}
+
+.goal-cal-blank {
+  aspect-ratio: 1;
+}
+
+.goal-cal-day {
+  position: relative;
+  aspect-ratio: 1;
+  min-width: 0;
+  border: 0;
+  border-radius: var(--g-radius-sm);
+  background: var(--g-surface-2);
+  padding: 0;
+  font: inherit;
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--g-text);
+  cursor: crosshair;
+  touch-action: none;
+  transition: background-color 160ms var(--g-ease), transform 120ms var(--g-ease), box-shadow 160ms var(--g-ease);
+}
+
+.goal-cal-day:hover {
+  box-shadow: inset 0 0 0 1px var(--g-line-strong);
+}
+
+.goal-cal-day:active {
+  transform: scale(0.94);
+}
+
+.goal-cal-day.is-first {
+  font-weight: 600;
+}
+
+.goal-cal-month-label {
+  position: absolute;
+  top: 2px;
+  left: 4px;
+  font-size: 0.55rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--g-muted);
+}
+
+/* Number above the highlighter ink. */
+.goal-cal-num {
+  position: relative;
+}
+
+/* Highlighter ranges: a translucent band covering the whole tile, behind the tile's content.
+   The tile is its own stacking context, so z-index -1 sits above its background but below
+   the number, dots, past-day X and today frame. */
+.goal-cal-day {
+  isolation: isolate;
+}
+
+/* Highlighted tiles drop their gray fill so the band reads as one even stroke across the gaps. */
+.goal-cal-day.is-ranged,
+.goal-cal-day.is-range-preview {
+  background: var(--g-surface);
+}
+
+.goal-cal-bands {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.goal-cal-band {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  border-radius: var(--g-radius-sm);
+  /* Pastel highlighter ink: near full strength, multiply so overlaps blend darker. */
+  opacity: 0.9;
+  mix-blend-mode: multiply;
+}
+
+/* Half of the 4px grid gap on each side, so neighbouring days' bands meet in the middle. */
+.goal-cal-band.join-l {
+  left: -2px;
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
+.goal-cal-band.join-r {
+  right: -2px;
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+/* Range being picked: same band, lighter. */
+.goal-cal-band.is-preview {
+  opacity: 0.55;
+}
+
+/* Day colors: one small dot per legend color, in legend order. */
+.goal-cal-dots {
+  position: absolute;
+  left: 3px;
+  right: 3px;
+  bottom: 4px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 2px;
+  pointer-events: none;
+}
+
+.goal-cal-dots i {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--g-surface);
+}
+
+.goal-cal-dots-more {
+  font-size: 0.5rem;
+  font-weight: 600;
+  line-height: 6px;
+  color: var(--g-muted);
+}
+
+/* Legend and highlights side by side under the calendar; they stack when the panel is narrow. */
+.goal-cal-menus {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px 22px;
+  align-items: start;
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid var(--g-line);
+}
+
+.goal-cal-menus > .goal-legend,
+.goal-cal-menus > .goal-ranges {
+  min-width: 0;
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.goal-ranges {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--g-line);
+  display: grid;
+  gap: 4px;
+}
+
+.goal-legend-row.goal-range-row {
+  grid-template-columns: 28px minmax(0, 1fr) auto 24px;
+}
+
+.goal-range-dates {
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--g-muted);
+  white-space: nowrap;
+}
+
+/* Days that have passed get a thin red X over them. */
+.goal-cal-x {
+  position: absolute;
+  inset: 16%;
+  width: 68%;
+  height: 68%;
+  fill: none;
+  stroke: #ff3b30;
+  stroke-width: 1;
+  stroke-linecap: round;
+  opacity: 0.8;
+  pointer-events: none;
+}
+
+.goal-cal-day.is-past {
+  color: var(--g-muted);
+}
+
+.goal-cal-day.is-today {
+  box-shadow: inset 0 0 0 2px var(--g-accent);
+  font-weight: 700;
+}
+
+/* Repeat the frame above the highlighter ink so it stays crisp on highlighted days. */
+.goal-cal-day.is-today::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 2px var(--g-accent);
+  pointer-events: none;
+}
+
+/* Legend */
+.goal-legend {
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid var(--g-line);
+  display: grid;
+  gap: 4px;
+}
+
+.goal-legend-title {
+  margin: 0 0 6px;
+  font-size: 0.75rem;
+  color: var(--g-faint);
+}
+
+.goal-legend-row {
+  display: grid;
+  grid-template-columns: 28px 28px minmax(0, 1fr) auto 24px;
+  align-items: center;
+  gap: 8px;
+  border-radius: var(--g-radius-sm);
+  padding: 4px 6px;
+  transition: background-color 160ms var(--g-ease);
+}
+
+.goal-legend-row:hover {
+  background: var(--g-surface-2);
+}
+
+.goal-legend-row.is-active {
+  background: var(--g-surface-2);
+}
+
+.goal-legend-pick,
+.goal-legend-remove {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+.goal-legend-pick span {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+  transition: transform 160ms var(--g-ease), box-shadow 160ms var(--g-ease);
+}
+
+.goal-legend-row.is-active .goal-legend-pick span {
+  transform: scale(1.1);
+  box-shadow: 0 0 0 2px var(--g-surface), 0 0 0 4px var(--g-accent);
+}
+
+.goal-legend-color {
+  width: 26px;
+  height: 26px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+.goal-legend-color::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+.goal-legend-color::-webkit-color-swatch {
+  border: 0;
+  border-radius: 6px;
+}
+
+.goal-legend-label {
+  min-width: 0;
+  border: 0;
+  background: none;
+  padding: 4px 2px;
+  font: inherit;
+  font-size: 0.9rem;
+  color: var(--g-text);
+  outline: none;
+}
+
+.goal-legend-label::placeholder {
+  color: var(--g-faint);
+}
+
+.goal-legend-count {
+  min-width: 24px;
+  border-radius: 999px;
+  background: var(--g-surface);
+  padding: 1px 8px;
+  text-align: center;
+  font-size: 0.72rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--g-muted);
+}
+
+.goal-legend-remove {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  font-size: 1rem;
+  color: var(--g-faint);
+  opacity: 0;
+  transition: opacity 160ms var(--g-ease), color 160ms var(--g-ease);
+}
+
+.goal-legend-row:hover .goal-legend-remove,
+.goal-legend-row:focus-within .goal-legend-remove {
+  opacity: 1;
+}
+
+.goal-legend-remove:hover {
+  color: var(--g-danger);
+}
+
+@media (hover: none) {
+  .goal-legend-remove {
+    opacity: 1;
+  }
+}
+
+.goal-legend-tools {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.goal-legend-tools button {
+  flex: 1;
+  height: 36px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--g-surface-2);
+  font-size: 0.85rem;
+  color: var(--g-text);
+  cursor: pointer;
+  transition: background-color 160ms var(--g-ease), color 160ms var(--g-ease);
+}
+
+.goal-legend-tools button:hover:not(:disabled) {
+  background: #e8e8ed;
+}
+
+.goal-legend-tools button.is-active {
+  background: var(--g-accent);
+  color: var(--g-surface);
+}
+
+.goal-legend-tools button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+@media (max-width: 1100px) {
+  .goal-wrap {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .goal-cal-columns {
+    grid-template-columns: 1fr;
+  }
+
+  .goal-cal-menus {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- Toolbar ---------- */
+
+.goal-hud {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.goal-hud-top {
+  margin-bottom: 14px;
+}
+
+.goal-crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: 1rem;
+  color: var(--g-faint);
+}
+
+.goal-crumbs button {
+  max-width: 260px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border: 0;
+  border-radius: var(--g-radius-sm);
+  background: none;
+  padding: 4px 8px;
+  font: inherit;
+  font-weight: 500;
+  color: var(--g-text);
+  cursor: pointer;
+  transition: background-color 160ms var(--g-ease);
+}
+
+.goal-crumbs button:hover,
+.goal-crumbs button:focus-visible {
+  background: rgba(0, 0, 0, 0.05);
+}
+
+.goal-crumb-current {
+  max-width: 260px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 4px 8px;
+  color: var(--g-muted);
+}
+
+.goal-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.goal-actions button {
+  min-width: 40px;
+  height: 38px;
+  border: 1px solid var(--g-line);
+  border-radius: 999px;
+  background: var(--g-surface);
+  box-shadow: var(--g-shadow-sm);
+  padding: 0 16px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--g-text);
+  cursor: pointer;
+  transition: transform 120ms var(--g-ease), background-color 160ms var(--g-ease), box-shadow 160ms var(--g-ease);
+}
+
+.goal-actions button:hover:not(:disabled) {
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+}
+
+.goal-actions button:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.goal-actions button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.goal-actions .goal-danger {
+  border-color: transparent;
+  background: var(--g-danger);
+  color: #ffffff;
+}
+
+.goal-actions .goal-save.is-dirty {
+  border-color: transparent;
+  background: var(--g-accent);
+  color: #ffffff;
+}
+
+.goal-save-error {
+  color: var(--g-danger);
+}
+
+/* ---------- Canvas ---------- */
+
+.goal-stage {
+  position: relative;
+  height: calc(100svh - 200px);
+  min-height: 420px;
+  overflow: hidden;
+  border: 1px solid var(--g-line);
+  border-radius: var(--g-radius);
+  background-color: #fbfbfd;
+  background-image: radial-gradient(rgba(0, 0, 0, 0.07) 1px, transparent 1px);
+  background-size: 24px 24px;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.03);
+  touch-action: manipulation;
+}
+
+.goal-world {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  grid-template-columns: repeat(var(--goal-cols), max-content);
+  gap: 80px;
+  transform-origin: 0 0;
+}
+
+.goal-card {
+  min-width: 720px;
+  border: 1px solid var(--g-line);
+  border-radius: 24px;
+  background: var(--g-surface);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.03), 0 20px 50px rgba(0, 0, 0, 0.07);
+  padding: 18px;
+}
+
+.goal-world.is-overview .goal-card {
+  cursor: zoom-in;
+  transition: box-shadow 200ms var(--g-ease);
+}
+
+.goal-world.is-overview .goal-card:hover {
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04), 0 28px 70px rgba(0, 0, 0, 0.12);
+}
+
+.goal-world.is-overview .goal-cell,
+.goal-world.is-overview .goal-notes-text {
+  pointer-events: none;
+}
+
+.goal-card-row {
+  display: flex;
+  align-items: stretch;
+  gap: 14px;
+}
+
+.goal-card-row .goal-chart {
+  width: 690px;
+  flex: none;
+}
+
+/* Notes */
+.goal-notes {
+  position: relative;
+  width: 300px;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 16px;
+  background: #fbf8ef;
+}
+
+/* Collapsed: a slim rail with just the toggle (and a dot if there are notes). */
+.goal-notes.is-collapsed {
+  width: 40px;
+  align-items: center;
+  gap: 10px;
+  padding-top: 10px;
+}
+
+.goal-notes-toggle {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 1;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.05);
+  padding: 0 0 2px;
+  font-size: 16px;
+  line-height: 1;
+  color: var(--g-muted);
+  cursor: pointer;
+  transition: background-color 160ms var(--g-ease), color 160ms var(--g-ease);
+}
+
+.goal-notes-toggle:hover {
+  background: var(--g-accent);
+  color: var(--g-surface);
+}
+
+.goal-notes.is-collapsed .goal-notes-toggle {
+  position: static;
+}
+
+.goal-notes-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--g-muted);
+}
+
+.goal-world.is-overview .goal-notes {
+  pointer-events: none;
+}
+
+.goal-notes-text {
+  flex: 1;
+  width: 100%;
+  min-height: 120px;
+  border: 0;
+  background: transparent;
+  padding: 18px 42px 18px 18px;
+  resize: none;
+  outline: none;
+  font-family: var(--g-font);
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--g-text);
+}
+
+.goal-notes-text::placeholder {
+  color: var(--g-faint);
+}
+
+.goal-notes-text:focus {
+  background: rgba(255, 255, 255, 0.5);
+}
+
+.goal-notes-images {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  max-height: 55%;
+  overflow-y: auto;
+  padding: 0 12px 12px;
+}
+
+.goal-note-image {
+  position: relative;
+  margin: 0;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--g-surface);
+  box-shadow: var(--g-shadow-sm);
+}
+
+.goal-note-image[data-missing]::after {
+  content: "deploying…";
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  color: var(--g-faint);
+}
+
+.goal-note-image-open {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: none;
+  padding: 0;
+  cursor: zoom-in;
+}
+
+.goal-note-image-open img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 300ms var(--g-ease);
+}
+
+.goal-card.is-active .goal-note-image:hover img {
+  transform: scale(1.04);
+}
+
+.goal-note-image-remove {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(29, 29, 31, 0.72);
+  backdrop-filter: blur(6px);
+  padding: 0;
+  font-size: 14px;
+  line-height: 1;
+  color: #ffffff;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 160ms var(--g-ease);
+}
+
+.goal-card.is-active .goal-note-image:hover .goal-note-image-remove,
+.goal-note-image-remove:focus-visible {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .goal-card.is-active .goal-note-image-remove {
+    opacity: 1;
+  }
+}
+
+.goal-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: rgba(10, 10, 12, 0.6);
+  backdrop-filter: blur(14px);
+  padding: 4vh 4vw;
+  cursor: zoom-out;
+  animation: goal-lightbox-in 260ms var(--g-ease);
+}
+
+.goal-lightbox img {
+  max-width: 92vw;
+  max-height: 90vh;
+  border-radius: 14px;
+  background: #ffffff;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.35);
+}
+
+@keyframes goal-lightbox-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .goal-lightbox {
+    animation: none;
+  }
+}
+
+.goal-card-title {
+  margin: 14px 2px 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--g-text);
+}
+
+.goal-card-add {
+  min-height: 760px;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 14px;
+  border: 2px dashed var(--g-line-strong);
+  box-shadow: none;
+  background: rgba(255, 255, 255, 0.55);
+  font-family: var(--g-font);
+  font-size: 26px;
+  font-weight: 500;
+  color: var(--g-muted);
+  cursor: pointer;
+  transition: background-color 200ms var(--g-ease), color 200ms var(--g-ease), border-color 200ms var(--g-ease);
+}
+
+.goal-card-add span {
+  font-size: 110px;
+  font-weight: 300;
+  line-height: 1;
+}
+
+.goal-card-add:hover,
+.goal-card-add:focus-visible {
+  border-color: var(--g-faint);
+  background: var(--g-surface);
+  color: var(--g-text);
+}
+
+/* Matrix */
+.goal-chart {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.goal-block {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  border-radius: 14px;
+  padding: 5px;
+  cursor: zoom-in;
+}
+
+.goal-block-core {
+  box-shadow: inset 0 0 0 1.5px rgba(0, 0, 0, 0.18);
+}
+
+.goal-cell {
+  width: 100%;
+  aspect-ratio: 1;
+  display: block;
+  margin: 0;
+  resize: none;
+  overflow: hidden;
+  border: 0;
+  border-radius: 9px;
+  background: var(--g-surface);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.06);
+  padding: 6px;
+  outline: none;
+  font-family: var(--g-font);
+  font-size: 14px;
+  line-height: 1.25;
+  text-align: center;
+  color: var(--g-text);
+  cursor: text;
+  transition: box-shadow 160ms var(--g-ease);
+  /* Text shrinks to fit (see fitCellText) instead of splitting words. */
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: manual;
+}
+
+.goal-cell::placeholder {
+  color: rgba(0, 0, 0, 0.22);
+}
+
+.goal-cell:focus {
+  box-shadow: inset 0 0 0 2px var(--g-accent);
+}
+
+.goal-cell-sub {
+  font-weight: 650;
+}
+
+/* Placeholders don't auto-fit; keep "sub-goal N" on one line. */
+.goal-cell-sub::placeholder {
+  font-size: 10px;
+}
+
+.goal-cell-main {
+  background: var(--g-accent);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
+  color: #ffffff;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.goal-cell-main:focus {
+  box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.5);
+}
+
+.goal-cell-main::placeholder {
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.goal-block-zoom {
+  position: absolute;
+  top: -9px;
+  right: -9px;
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: var(--g-surface);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  padding: 0;
+  font-size: 13px;
+  line-height: 1;
+  color: var(--g-text);
+  cursor: zoom-in;
+  opacity: 0;
+  transition: opacity 160ms var(--g-ease), transform 160ms var(--g-ease);
+}
+
+.goal-block-zoom:hover {
+  transform: scale(1.1);
+}
+
+.goal-card.is-active .goal-block:hover .goal-block-zoom,
+.goal-card.is-active .goal-block-zoom:focus-visible {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .goal-card.is-active .goal-block-zoom {
+    opacity: 1;
+  }
+}
+
+.goal-hud-bottom {
+  margin-top: 10px;
+  font-size: 0.8rem;
+  color: var(--g-faint);
+}
+
+.goal-hud-bottom p {
+  margin: 0;
+}
+
 .page-blog {
   --shell-max: 1160px;
   --shell-gutter: 30px;
@@ -1428,10 +2682,31 @@ a {
   margin-top: var(--space-9);
 }
 
+.mac-stack .mac-stack-title {
+  margin: 0;
+  font-size: clamp(1.6rem, 4vw, 2.4rem);
+  text-transform: lowercase;
+}
+
+.mac-stack a {
+  color: #1d4fff;
+}
+
+.mac-stack-desc {
+  white-space: pre-line;
+}
+
 .stylebook-block h2 {
   margin: 0 0 var(--space-5);
   font-family: "Courier New", Courier, monospace;
   letter-spacing: 0.02em;
+}
+
+/* Match the "fade that" h1 */
+.mac-stack .mac-stack-title,
+.mac-stack .stylebook-block h2 {
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  letter-spacing: 0.04em;
 }
 
 .font-demo {
