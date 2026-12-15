@@ -15,6 +15,17 @@ const configuredApiBaseUrl = normalizeApiBaseUrl(
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  // Recast Studio is private: never indexed, never cached by shared caches.
+  async headers() {
+    const noindex = [
+      { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" },
+      { key: "Cache-Control", value: "private, no-cache" },
+    ];
+    return [
+      { source: "/recast", headers: noindex },
+      { source: "/api/recast/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" }] },
+    ];
+  },
   async rewrites() {
     if (!configuredApiBaseUrl) {
       return [];
