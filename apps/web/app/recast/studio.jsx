@@ -74,7 +74,7 @@ function charList(jobs) {
   }
   return [...g.values()]
     .map((rs) => ({
-      rs,
+      rs: rs.slice().sort((a, b) => (a.status === "character") - (b.status === "character")),
       key: rs[0].characterAssetId || "",
       no: Math.min(...rs.map((r) => +r.charNo || 1e9)),
       first: rs.map((r) => r.createdAt || "").sort()[0],
@@ -316,6 +316,8 @@ export default function Studio() {
 
   const jobsL = useMemo(() => jobs || [], [jobs]);
   const chars = useMemo(() => charList(jobsL), [jobsL]);
+  // status "character" rows are photo-only characters: listed and selectable, never runs
+  const runs = useMemo(() => (jobs ? jobs.filter((j) => j.status !== "character") : null), [jobs]);
   const withKey = chars.filter((c) => c.key);
 
   // remembered per viewer
@@ -524,7 +526,7 @@ export default function Studio() {
               Recast Studio
             </button>
             <button type="button" className="tab" role="tab" aria-selected={tab === "gen"} onClick={() => showTab("gen")}>
-              Generations<span className="n">{jobs ? " · " + jobs.length : ""}</span>
+              Generations<span className="n">{runs ? " · " + runs.length : ""}</span>
             </button>
           </div>
           <div className="vw">
@@ -558,12 +560,13 @@ export default function Studio() {
                     <div className="it">
                       <div>{c.desc || "Not described yet"}</div>
                       <div>
-                        {c.rs.map((r, i) => (
+                        {c.rs.filter((r) => r.status !== "character").map((r, i) => (
                           <span key={r.id}>
                             {i ? ", " : ""}
                             <a href={"#run-" + r.id} onClick={(e) => { e.preventDefault(); goRun("run-" + r.id); }}>{stTxt(r)}</a>
                           </span>
                         ))}
+                        {c.rs.every((r) => r.status === "character") && "No runs yet"}
                       </div>
                     </div>
                   </li>
@@ -725,8 +728,8 @@ export default function Studio() {
             <div className="runs">
               {loadErr && !jobs && <div className="empty">Could not load runs ({loadErr}).</div>}
               {!jobs && !loadErr && <div className="empty">Loading runs…</div>}
-              {jobs && !jobs.length && <div className="empty">No runs yet. Queue the first one in the Recast Studio tab.</div>}
-              {jobs && jobs.map(jobCard)}
+              {runs && !runs.length && <div className="empty">No runs yet. Queue the first one in the Recast Studio tab.</div>}
+              {runs && runs.map(jobCard)}
             </div>
           </div>
         </div>
