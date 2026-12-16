@@ -308,7 +308,7 @@ export default function Studio() {
   const [picked, setPicked] = useState(null);
   const [prevUrl, setPrevUrl] = useState("");
   const [over, setOver] = useState(false);
-  const [checked, setChecked] = useState(() => new Set(CLIPS.map((c) => c.id)));
+  const [checked, setChecked] = useState(() => new Set());
   const [engine, setEngine] = useState("genjutsu_lite");
   const [res, setRes] = useState("720p");
   const [scene, setScene] = useState("image");
@@ -449,6 +449,7 @@ export default function Studio() {
       }
       await api("/jobs", { method: "POST", body: fd });
       setMsg({ t: "Queued " + list.join(" + ") + ". It is in the Generations tab; the worker starts it on its own.", go: true });
+      setChecked(new Set());
       if (isNew) {
         setPicked(null);
         setPrevUrl("");
@@ -713,7 +714,7 @@ export default function Studio() {
                 </>
               )}
               <p className="est">
-                {!checked.size ? "" : p == null ? "Price not quoted yet for " + resSel + ". The worker quotes it before running." : "About " + total + " credits for " + checked.size + " clip" + (checked.size > 1 ? "s" : "") + "."}
+                {!checked.size ? "Pick at least one clip. About 0 credits." : p == null ? "Price not quoted yet for " + resSel + ". The worker quotes it before running." : "About " + total + " credits for " + checked.size + " clip" + (checked.size > 1 ? "s" : "") + "."}
               </p>
               <button className="btn go" disabled={!ready} onClick={queue}>
                 Queue run
