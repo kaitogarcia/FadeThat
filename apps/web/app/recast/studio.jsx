@@ -15,7 +15,7 @@ const CLIPS = [
   { id: "E", name: "face hook", src: media("be7ed5e1747b96e3df20cafd0ed80a52"), title: "Mom-sends-me reel, face hook", meta: "2.27 s, caption in source, 1080×1920", sec: 4.53, shape: "b" },
   { id: "F", name: "car seat (image)", kind: "image", src: media("102b741549a08c7022fcc8076cef6335"), title: "Car seat selfie, Locket photo", meta: 'still image, 583×583, "i miss you sweetie" bubble', sec: 4, shape: "a" },
   { id: "G", name: "heart hand (image)", kind: "image", src: media("b9237396c268b3f9d375bcedf3647138"), title: "Heart-hand kitchen selfie, Locket photo", meta: 'still image, 561×566, "hi sweet girl" bubble', sec: 4, shape: "a" },
-  { id: "H", name: "face hook (dark)", src: media("e90c9a1fd9999bde"), title: "Long-distance gf reel, face hook", meta: "4.53 s, caption wiped, 1080×1920", sec: 4.53, shape: "b" },
+  { id: "H", name: "face hook (dark)", src: media("3948b4a0844433b1"), title: "Long-distance gf reel, face hook", meta: "4.53 s, caption kept, 1080×1920", sec: 4.53, shape: "b" },
 ];
 
 const BASE_PROMPT =
