@@ -1,5 +1,5 @@
-import { json, requireUser } from "@/lib/recast-auth";
-import { createJob, listJobs, mediaUrl, newId, putMedia } from "@/lib/recast-store";
+import { guarded, json, requireUser } from "@/lib/recast-auth";
+import { createJob, fetchJobs, putMedia } from "@/lib/recast-store";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 30;
@@ -8,7 +8,7 @@ const MAX_UPLOAD = 4.4 * 1024 * 1024; // Vercel functions reject request bodies 
 
 // A character with no run: a job row with status "character". The worker only claims "queued",
 // the page lists it under Characters and "New run" can pick it; it is hidden from Generations.
-export async function POST(request) {
+export const POST = guarded(async (request) => {
   const denied = requireUser(request);
   if (denied) return denied;
   let form;
@@ -21,21 +21,15 @@ export async function POST(request) {
   if (!photo || typeof photo !== "object" || !photo.size) return json({ error: "send a photo" }, 400);
   if (!String(photo.type).startsWith("image/")) return json({ error: "photo must be an image" }, 400);
   if (photo.size > MAX_UPLOAD) return json({ error: "photo is over 4.4 MB; shrink it first" }, 413);
-  const all = (await listJobs()).map((x) => x.row);
-  const assetId = newId();
-  await putMedia(assetId, photo, photo.type);
+  const all = (await fetchJobs()).jobs;
+  const { assetId, url } = await putMedia(photo, photo.type, String(photo.name || ""));
   const name = String(form.get("name") || "").trim().slice(0, 120);
-  const now = new Date().toISOString();
   const row = {
-    id: newId("c"),
     status: "character",
-    createdAt: now,
-    updatedAt: now,
     charNo: Math.max(0, ...all.map((j) => +j.charNo || 0)) + 1,
     characterAssetId: assetId,
-    characterUrl: mediaUrl(assetId),
+    characterUrl: url,
     characterName: name || String(photo.name || "character").slice(0, 120),
   };
-  await createJob(row);
-  return json(row, 201);
-}
+  return json(await createJob(row), 201);
+});

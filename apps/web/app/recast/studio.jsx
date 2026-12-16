@@ -16,6 +16,8 @@ const CLIPS = [
   { id: "F", name: "car seat (image)", kind: "image", src: media("102b741549a08c7022fcc8076cef6335"), title: "Car seat selfie, Locket photo", meta: 'still image, 583×583, "i miss you sweetie" bubble', sec: 4, shape: "a" },
   { id: "G", name: "heart hand (image)", kind: "image", src: media("b9237396c268b3f9d375bcedf3647138"), title: "Heart-hand kitchen selfie, Locket photo", meta: 'still image, 561×566, "hi sweet girl" bubble', sec: 4, shape: "a" },
   { id: "H", name: "face hook (dark)", src: media("3948b4a0844433b1"), title: "Long-distance gf reel, face hook", meta: "4.53 s, caption kept, 1080×1920", sec: 4.53, shape: "b" },
+  { id: "I", name: "face hook (pp)", src: media("87bb657781b356a6"), title: "Face hook, caption kept", meta: "2.97 s shown (fed as 4.00 s), caption kept, 720×1280", sec: 4, shape: "b" },
+  { id: "J", name: "long hook", src: media("113bd38754679171"), title: "Long hook, caption kept", meta: "7.20 s, caption kept, 720×1280", sec: 7.2, shape: "b" },
 ];
 
 const BASE_PROMPT =
@@ -530,6 +532,11 @@ export default function Studio() {
         <p className="lede">Pick a character and the clips you want. Higgsfield Recast swaps the person in each clip; scene, camera and hands stay as filmed.</p>
       </div>
 
+      {loadErr && /offline/i.test(loadErr) && (
+        <div className="band" style={{ paddingTop: 0, paddingBottom: 12 }}>
+          <div className="empty" role="status">{loadErr}</div>
+        </div>
+      )}
       <div className="band" style={{ paddingTop: 0, paddingBottom: 16 }}>
         <div className="bar">
           <div className="tabs" role="tablist" aria-label="Sections">
@@ -749,7 +756,7 @@ export default function Studio() {
           <div className="band" style={{ paddingTop: 0 }}>
             <h2>Runs</h2>
             <div className="runs">
-              {loadErr && !jobs && <div className="empty">Could not load runs ({loadErr}).</div>}
+              {loadErr && !jobs && !/offline/i.test(loadErr) && <div className="empty">Could not load runs ({loadErr}).</div>}
               {!jobs && !loadErr && <div className="empty">Loading runs…</div>}
               {runs && !runs.length && <div className="empty">No runs yet. Queue the first one in the Recast Studio tab.</div>}
               {runs && runs.map(jobCard)}

@@ -1,5 +1,5 @@
-import { json, requireUser } from "@/lib/recast-auth";
-import { createJob, listJobs, mediaUrl, newId, putMedia, readJson, REEL_PATH, sortNewest } from "@/lib/recast-store";
+import { guarded, json, requireUser } from "@/lib/recast-auth";
+import { createJob, fetchJobs, putMedia, sortNewest } from "@/lib/recast-store";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 30;
@@ -10,14 +10,14 @@ const MAX_LENGTH = 30; // Recast and Lite sources must be 4-30 s
 const MAX_UPLOAD = 4.4 * 1024 * 1024; // Vercel functions reject request bodies over 4.5 MB
 const CARRY = ["charNo", "charDesc", "characterAssetId", "characterUrl", "characterName", "hfCharacterMediaId", "hfCharacterHeadMediaId"];
 
-export async function GET(request) {
+export const GET = guarded(async (request) => {
   const denied = requireUser(request);
   if (denied) return denied;
-  const [jobs, reel] = await Promise.all([listJobs(), readJson(REEL_PATH).catch(() => null)]);
-  return json({ jobs: jobs.map((x) => x.row).sort(sortNewest).slice(0, 200), reelRequest: reel ? reel.data : null });
-}
+  const { jobs, reelRequest } = await fetchJobs();
+  return json({ jobs: jobs.sort(sortNewest).slice(0, 200), reelRequest: reelRequest || null });
+});
 
-export async function POST(request) {
+export const POST = guarded(async (request) => {
   const denied = requireUser(request);
   if (denied) return denied;
   let form;
@@ -42,7 +42,7 @@ export async function POST(request) {
     if (n > MIN_LENGTH) length = Math.round(n * 100) / 100;
   }
 
-  const all = (await listJobs()).map((x) => x.row);
+  const all = (await fetchJobs()).jobs;
   let row;
   const reuse = String(form.get("reuseCharacterOf") || "");
   const photo = form.get("photo");
@@ -56,19 +56,17 @@ export async function POST(request) {
   } else if (photo && typeof photo === "object" && photo.size) {
     if (!String(photo.type).startsWith("image/")) return json({ error: "photo must be an image" }, 400);
     if (photo.size > MAX_UPLOAD) return json({ error: "photo is over 4.4 MB; shrink it first" }, 413);
-    const assetId = newId();
-    await putMedia(assetId, photo, photo.type);
+    const { assetId, url } = await putMedia(photo, photo.type, String(photo.name || ""));
     row = {
       charNo: Math.max(0, ...all.map((j) => +j.charNo || 0)) + 1,
       characterAssetId: assetId,
-      characterUrl: mediaUrl(assetId),
+      characterUrl: url,
       characterName: String(photo.name || "character").slice(0, 120),
     };
   } else {
     return json({ error: "send a photo or reuseCharacterOf" }, 400);
   }
 
-  const now = new Date().toISOString();
   const extra = {};
   if (engine === "kling_mc") {
     extra.scene = form.get("scene") === "video" ? "video" : "image";
@@ -78,10 +76,6 @@ export async function POST(request) {
   }
   const mc = Number(form.get("maxCredits"));
   const job = {
-    id: newId("j"),
-    status: "queued",
-    createdAt: now,
-    updatedAt: now,
     ...row,
     clips,
     engine,
@@ -90,6 +84,5 @@ export async function POST(request) {
     ...(length ? { length } : {}),
     ...(mc > 0 ? { maxCredits: mc } : {}),
   };
-  await createJob(job);
-  return json(job, 201);
-}
+  return json(await createJob(job), 201);
+});

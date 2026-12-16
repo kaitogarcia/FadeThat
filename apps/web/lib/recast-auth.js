@@ -1,4 +1,3 @@
-import { timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import { hasFullAccess } from "@/lib/front-auth";
 
@@ -12,12 +11,6 @@ export function empty(status = 204) {
   return new NextResponse(null, { status, headers: NO_STORE });
 }
 
-function safeEqual(a, b) {
-  const x = Buffer.from(String(a));
-  const y = Buffer.from(String(b));
-  return x.length === y.length && timingSafeEqual(x, y);
-}
-
 // People: the same front-page password cookie the rest of the site uses.
 // (proxy.js lets /api/* through, so every UI route must call this itself.)
 export function requireUser(request) {
@@ -25,10 +18,15 @@ export function requireUser(request) {
   return json({ error: "unauthorized" }, 401);
 }
 
-// The worker on the owner's Mac: Authorization: Bearer $RECAST_WORKER_TOKEN. Fails closed if unset.
-export function requireWorker(request) {
-  const expected = process.env.RECAST_WORKER_TOKEN || "";
-  const m = /^Bearer\s+(.+)$/i.exec(request.headers.get("authorization") || "");
-  if (expected.length >= 32 && m && safeEqual(m[1].trim(), expected)) return null;
-  return json({ error: "unauthorized" }, 401);
+
+// Wrap a route handler: the Mac being off is a plain 503 message, never a 500.
+export function guarded(fn) {
+  return async (...args) => {
+    try {
+      return await fn(...args);
+    } catch (e) {
+      if (e && e.name === "OfflineError") return json({ error: e.message, offline: true }, 503);
+      return json({ error: "Something went wrong talking to the studio." }, 502);
+    }
+  };
 }
