@@ -5,6 +5,8 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 30;
 
 const ENGINES = { genjutsu_lite: ["720p", "1080p", "4k"], recast: ["480p", "720p", "1080p"], kling_mc: ["720p", "1080p"] };
+const MIN_LENGTH = 4;
+const MAX_LENGTH = 30; // Recast and Lite sources must be 4-30 s
 const MAX_UPLOAD = 4.4 * 1024 * 1024; // Vercel functions reject request bodies over 4.5 MB
 const CARRY = ["charNo", "charDesc", "characterAssetId", "characterUrl", "characterName", "hfCharacterMediaId", "hfCharacterHeadMediaId"];
 
@@ -30,6 +32,15 @@ export async function POST(request) {
   if (!ENGINES[engine]) return json({ error: "unknown engine" }, 400);
   const resolution = String(form.get("resolution") || "720p");
   if (!ENGINES[engine].includes(resolution)) return json({ error: "resolution not available for this engine" }, 400);
+
+  // Optional output length in seconds (the worker lengthens the feed before submitting). 4 s is native: stored as no length.
+  let length = null;
+  const lraw = form.get("length");
+  if (lraw != null && String(lraw).trim() !== "") {
+    const n = Number(lraw);
+    if (!Number.isFinite(n) || n < MIN_LENGTH || n > MAX_LENGTH) return json({ error: `length must be a number from ${MIN_LENGTH} to ${MAX_LENGTH} seconds` }, 400);
+    if (n > MIN_LENGTH) length = Math.round(n * 100) / 100;
+  }
 
   const all = (await listJobs()).map((x) => x.row);
   let row;
@@ -76,6 +87,7 @@ export async function POST(request) {
     engine,
     resolution,
     ...extra,
+    ...(length ? { length } : {}),
     ...(mc > 0 ? { maxCredits: mc } : {}),
   };
   await createJob(job);

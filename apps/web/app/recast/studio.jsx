@@ -55,6 +55,8 @@ const clipCost = (p, id) => {
   const c = CLIPS.find((x) => x.id === id);
   return p == null || !c ? null : Math.ceil((p * c.sec) / 4);
 };
+const MIN_LEN = 4, MAX_LEN = 30; // 4 s = native (no length sent); the worker stretches the feed for more
+const lenTxt = (n) => (Number.isInteger(n) ? n : n.toFixed(1)) + " s";
 const withTextLine = (prompt, which) => {
   let v = (prompt || "").trimEnd();
   for (const l of Object.values(TEXT_LINES)) if (v.endsWith(l)) v = v.slice(0, -l.length).trimEnd();
@@ -308,6 +310,7 @@ export default function Studio() {
   const [res, setRes] = useState("720p");
   const [scene, setScene] = useState("image");
   const [text, setText] = useState("remove");
+  const [len, setLen] = useState(MIN_LEN);
   const [prompt, setPrompt] = useState(DEFAULT_PROMPT);
   const [msg, setMsg] = useState({ t: "", err: false, go: false });
   const [busy, setBusy] = useState(false);
@@ -388,7 +391,13 @@ export default function Studio() {
   const opts = RES[eng];
   const resSel = opts.includes(res) ? res : "720p";
   const p = PRICE[eng][resSel];
-  const total = [...checked].reduce((t, id) => t + (clipCost(p, id) || 0), 0);
+  const lenOn = len > MIN_LEN;
+  // cost scales with seconds; images ignore the length
+  const costOf = (id) => {
+    const c = CLIPS.find((x) => x.id === id);
+    return lenOn && c && c.kind !== "image" && p != null ? Math.ceil((p * len) / 4) : clipCost(p, id);
+  };
+  const total = [...checked].reduce((t, id) => t + (costOf(id) || 0), 0);
   const isNew = charSel === "new";
   const cur = isNew ? null : withKey.find((x) => x.key === charSel);
   const ready = (isNew ? !!picked : !!cur) && checked.size > 0 && !busy;
@@ -429,6 +438,7 @@ export default function Studio() {
       list.forEach((c) => fd.append("clips[]", c));
       fd.append("engine", eng);
       fd.append("resolution", resSel);
+      if (lenOn) fd.append("length", String(len));
       if (eng === "kling_mc") fd.append("scene", scene);
       else {
         fd.append("prompt", (prompt || "").trim() || DEFAULT_PROMPT);
@@ -481,6 +491,7 @@ export default function Studio() {
               <span className="eng">
                 {ENG_LABEL[j.engine] || j.engine || "Recast"}
                 {j.resolution ? " " + j.resolution : ""}
+                {j.length ? " · " + lenTxt(Number(j.length)) : ""}
                 {j.scene ? " · background from " + (j.scene === "video" ? "clip" : "photo") : ""}
               </span>{" "}
               · {fmt(j.createdAt)}
@@ -612,7 +623,7 @@ export default function Studio() {
                 <legend>Clips to recast</legend>
                 <div className="cks">
                   {CLIPS.map((c) => {
-                    const v = clipCost(p, c.id);
+                    const v = costOf(c.id);
                     return (
                       <label className="ck" key={c.id}>
                         <input type="checkbox" checked={checked.has(c.id)} onChange={(e) => { const n = new Set(checked); e.target.checked ? n.add(c.id) : n.delete(c.id); setChecked(n); setMsg(n.size ? { t: "" } : { t: "Pick at least one clip.", err: true }); }} />
@@ -658,6 +669,18 @@ export default function Studio() {
                     </label>
                   ))}
                 </div>
+              </fieldset>
+              <fieldset className="fs">
+                <legend>Length</legend>
+                <div className="lenrow">
+                  <input type="range" className="lenrng" min={MIN_LEN} max={MAX_LEN} step={0.5} value={len} aria-label="Output length in seconds" onChange={(e) => setLen(Number(e.target.value))} />
+                  <output className="lenout">{lenOn ? lenTxt(len) : "Native"}</output>
+                </div>
+                <p className="picked-desc">
+                  {lenOn
+                    ? "Each video clip ticked is slowed to " + lenTxt(len) + " (smooth interpolation) before it is sent, so the take comes out that long. Images ignore it. Cost grows with the seconds; the worker quotes it first."
+                    : "Native: each clip keeps its own length. Drag right (up to 30 s) to stretch every ticked video clip."}
+                </p>
               </fieldset>
               {eng !== "kling_mc" && (
                 <>
