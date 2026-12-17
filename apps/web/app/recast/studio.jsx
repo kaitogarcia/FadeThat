@@ -19,6 +19,7 @@ const CLIPS = [
   { id: "I", name: "face hook (pp)", src: media("87bb657781b356a6"), title: "Face hook, caption kept", meta: "2.97 s shown (fed as 4.00 s), caption kept, 720×1280", sec: 4, shape: "b" },
   { id: "J", name: "long hook", src: media("113bd38754679171"), title: "Long hook, caption kept", meta: "7.20 s, caption kept, 720×1280", sec: 7.2, shape: "b" },
   { id: "K", name: "letterloop hook", src: media("b3123ef0c22cb0b9"), title: "Letterloop desk selfie, hook", meta: "7.97 s, caption kept, 1080×1920 (shown 720×1280)", sec: 7.97, shape: "b" },
+  { id: "L", name: "stressed study hook", src: media("62b3f663456a452c"), title: "Stressed nursing student desk selfie, hook", meta: "5.03 s, caption kept, 1080×1920 (shown 720×1280)", sec: 5.03, shape: "b" },
 ];
 
 const BASE_PROMPT =
