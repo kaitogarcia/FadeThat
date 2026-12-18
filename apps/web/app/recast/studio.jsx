@@ -229,6 +229,8 @@ function ClipDownload({ c }) {
   );
 }
 
+const SPEEDS = [0.5, 1, 2];
+
 function Take({ j, k, name, cls, reelReq, onReel }) {
   const o = j[k] || {};
   const url = safeUrl(o.url);
@@ -236,6 +238,11 @@ function Take({ j, k, name, cls, reelReq, onReel }) {
   const [flip, setFlip] = useState(false);
   const [open, setOpen] = useState(false);
   const [label, setLabel] = useState(null);
+  const [speed, setSpeed] = useState(1);
+  const vid = useRef(null);
+  useEffect(() => {
+    if (vid.current) vid.current.playbackRate = speed;
+  }, [speed]);
   const letter = k.replace(/^out/, "");
   const fname = `recast-${j.id}-${EXTRA_TAKES.find((x) => x[0] === k)?.[2] ?? letter}${isImg ? ".png" : ".mp4"}`;
   const r = reelReq && reelReq.jobId === j.id && (reelReq.takeKey || "outA") === k ? reelReq : null;
@@ -263,7 +270,17 @@ function Take({ j, k, name, cls, reelReq, onReel }) {
       // eslint-disable-next-line @next/next/no-img-element
       <img className={"med img" + (flip ? " flip" : "")} src={url} alt={name} />
     ) : (
-      <video className={"med" + (flip ? " flip" : "")} src={url} controls loop playsInline muted preload="metadata" />
+      <video
+        ref={vid}
+        className={"med" + (flip ? " flip" : "")}
+        src={url}
+        controls
+        loop
+        playsInline
+        muted
+        preload="metadata"
+        onLoadedMetadata={(e) => (e.currentTarget.playbackRate = speed)}
+      />
     )
   ) : (
     <div className="ph med">{j.status === "failed" ? "No output" : j.status === "done" ? "Not run in this test" : j.status === "running" ? "Recasting…" : "Waits for the worker"}</div>
@@ -289,6 +306,16 @@ function Take({ j, k, name, cls, reelReq, onReel }) {
           <button className={"btn sm" + (flip ? " on" : "")} aria-pressed={flip} onClick={() => setFlip(!flip)}>
             {flip ? "Mirrored" : "Mirror"}
           </button>
+          {!isImg && (
+            <button
+              type="button"
+              className={"btn sm spd" + (speed !== 1 ? " on" : "")}
+              aria-label={`Playback speed ${speed}×, tap for ${SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length]}×`}
+              onClick={() => setSpeed(SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length])}
+            >
+              {speed}×
+            </button>
+          )}
           <button className="btn sm" onClick={() => onReel(j.id, k, url)}>
             {r && r.status === "requested" ? "Requested" : "Use in reel demo"}
           </button>
