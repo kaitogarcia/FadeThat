@@ -343,6 +343,7 @@ export default function Studio() {
   const [scene, setScene] = useState("image");
   const [text, setText] = useState("remove");
   const [len, setLen] = useState(MIN_LEN);
+  const [smooth, setSmooth] = useState(true);
   const [prompt, setPrompt] = useState(DEFAULT_PROMPT);
   const [msg, setMsg] = useState({ t: "", err: false, go: false });
   const [busy, setBusy] = useState(false);
@@ -471,6 +472,7 @@ export default function Studio() {
       fd.append("engine", eng);
       fd.append("resolution", resSel);
       if (lenOn) fd.append("length", String(len));
+      if (lenOn && !smooth) fd.append("stretchMode", "frames");
       if (eng === "kling_mc") fd.append("scene", scene);
       else {
         fd.append("prompt", (prompt || "").trim() || DEFAULT_PROMPT);
@@ -524,7 +526,7 @@ export default function Studio() {
               <span className="eng">
                 {ENG_LABEL[j.engine] || j.engine || "Recast"}
                 {j.resolution ? " " + j.resolution : ""}
-                {j.length ? " · " + lenTxt(Number(j.length)) : ""}
+                {j.length ? " · " + lenTxt(Number(j.length)) + (j.stretchMode === "frames" ? " no smoothing" : "") : ""}
                 {j.scene ? " · background from " + (j.scene === "video" ? "clip" : "photo") : ""}
               </span>{" "}
               · {fmt(j.createdAt)}
@@ -714,9 +716,19 @@ export default function Studio() {
                   <input type="range" className="lenrng" min={MIN_LEN} max={MAX_LEN} step={0.5} value={len} aria-label="Output length in seconds" onChange={(e) => setLen(Number(e.target.value))} />
                   <output className="lenout">{lenOn ? lenTxt(len) : "Native"}</output>
                 </div>
+                {lenOn && (
+                  <div className="seg" role="radiogroup" aria-label="Slow-down style">
+                    {[[true, "Smooth"], [false, "No smoothing"]].map(([v, l]) => (
+                      <label className="sg" key={l}>
+                        <input type="radio" name="smooth" checked={smooth === v} onChange={() => setSmooth(v)} />
+                        <span>{l}</span>
+                      </label>
+                    ))}
+                  </div>
+                )}
                 <p className="picked-desc">
                   {lenOn
-                    ? "Each video clip ticked is slowed to " + lenTxt(len) + " (smooth interpolation) before it is sent, so the take comes out that long. Images ignore it. Cost grows with the seconds; the worker quotes it first."
+                    ? "Each video clip ticked is slowed to " + lenTxt(len) + (smooth ? " (smooth: new in-between frames are made)" : " (no smoothing: each frame is held longer, a lower frame rate)") + " before it is sent, so the take comes out that long. Images ignore it. Cost grows with the seconds; the worker quotes it first."
                     : "Native: each clip keeps its own length. Drag right (up to 30 s) to stretch every ticked video clip."}
                 </p>
               </fieldset>

@@ -41,6 +41,8 @@ export const POST = guarded(async (request) => {
     if (!Number.isFinite(n) || n < MIN_LENGTH || n > MAX_LENGTH) return json({ error: `length must be a number from ${MIN_LENGTH} to ${MAX_LENGTH} seconds` }, 400);
     if (n > MIN_LENGTH) length = Math.round(n * 100) / 100;
   }
+  // How a longer length is made: "smooth" (default, interpolated frames) or "frames" (no smoothing: frames held longer).
+  const stretchMode = length && form.get("stretchMode") === "frames" ? "frames" : null;
 
   const all = (await fetchJobs()).jobs;
   let row;
@@ -82,6 +84,7 @@ export const POST = guarded(async (request) => {
     resolution,
     ...extra,
     ...(length ? { length } : {}),
+    ...(stretchMode ? { stretchMode } : {}),
     ...(mc > 0 ? { maxCredits: mc } : {}),
   };
   return json(await createJob(job), 201);

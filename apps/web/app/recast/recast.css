@@ -91,6 +91,7 @@ position:relative;min-height:100vh;min-height:100dvh;background:var(--bg);color:
 & .sg input:checked + span{border-color:var(--red);box-shadow:0 0 0 1px var(--red);color:var(--red)}
 & .sg input:focus-visible + span{outline:2px solid var(--ink);outline-offset:2px}
 & .lenrow{display:flex;align-items:center;gap:14px}
+& .lenrow + .seg{margin-top:10px}
 & .lenrng{flex:1;min-width:0;height:44px;accent-color:var(--red)}
 & .lenout{min-width:64px;text-align:right;font:600 15px var(--font-inter),Inter,sans-serif}
 & .lgd{display:block;font:600 14px var(--font-inter),Inter,sans-serif;margin-bottom:8px}
